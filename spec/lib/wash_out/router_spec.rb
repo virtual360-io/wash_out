@@ -47,4 +47,13 @@ describe WashOut::Router do
     expect(body[:parent][:first_list][:Item]).to eq(["1", "2"])
     expect(body[:parent][:second_list][:Item]).to eq(["11", "22"])
   end
+
+  it "reads the soap action from the body when the SOAPAction header is missing" do
+    xml = File.read(File.expand_path("../../../fixtures/ref_to_one_array.xml", __FILE__))
+    router = WashOut::Router.new('')
+    controller = double("controller", soap_config: WashOut::SoapConfig.new(namespace: 'urn:WashOut'))
+    allow(router).to receive(:controller).and_return(controller)
+
+    expect(router.parse_soap_action('rack.input' => StringIO.new(xml))).to eq('list')
+  end
 end
